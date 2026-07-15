@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - TRUSTPLANE_DB_PATH=/data/trustplane.db
+      - TRUSTPLANE_DEMO_DOCS_DIR=/app/app/demo_data/rag_sources
+      - TRUSTPLANE_DEFAULT_WEBSITE_URL=${TRUSTPLANE_DEFAULT_WEBSITE_URL:-https://nsnrw.de}
+      - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - LLM_PROVIDER=${LLM_PROVIDER:-mock}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - YOUTRACK_BASE_URL=${YOUTRACK_BASE_URL:-}
+      - YOUTRACK_TOKEN=${YOUTRACK_TOKEN:-}
+      - YOUTRACK_PROJECT_ID=${YOUTRACK_PROJECT_ID:-DEMO}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_REPO=${GITHUB_REPO:-}
+      - GITHUB_API_BASE_URL=${GITHUB_API_BASE_URL:-https://api.github.com}
+    volumes:
+      - trustplane_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  trustplane_data:
